@@ -1,36 +1,67 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Aura AI | Telephonic AI SaaS
 
-## Getting Started
+A secure, multi-tenant telephonic AI platform that enables businesses to deploy natural voice agents for phone calls and meeting scheduling.
 
-First, run the development server:
+## 🚀 Quick Start Guide
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+### 1. Prerequisites
+- **Node.js**: v18 or later
+- **MongoDB**: Atlas cluster or local instance
+- **Ngrok**: Required for local testing to receive Twilio webhooks
+
+### 2. Environment Setup
+Fill in the `.env` file at the root of the project with your API keys:
+```env
+DATABASE_URL="postgresql://..."
+OPENAI_API_KEY="sk-..."
+DEEPGRAM_API_KEY="..."
+ELEVENLABS_API_KEY="..."
+TWILIO_ACCOUNT_SID="..."
+TWILIO_AUTH_TOKEN="..."
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 3. Database Initialization
+```bash
+# Install dependencies
+npm install
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+# Push the schema to your database
+npx prisma db push
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+# Generate Prisma client
+npx prisma generate
+```
 
-## Learn More
+### 4. Running the Dashboard (Frontend)
+The dashboard allows you to configure agents and view call logs.
+```bash
+npm run dev
+# Dashboard available at http://localhost:3000
+```
 
-To learn more about Next.js, take a look at the following resources:
+### 5. Running the Voice Service (Telephony Backend)
+The voice service handles the real-time bi-directional audio streams.
+```bash
+cd apps/voice-service
+npm install
+node server.js
+# Voice service listening on port 5050
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### 6. Local Telephony Testing
+To test actual phone calls:
+1. Start an Ngrok tunnel to the voice service:
+   ```bash
+   ngrok http 5050
+   ```
+2. Copy the Ngrok URL (e.g., `https://abcd-123.ngrok-free.app`).
+3. In your Twilio Console, set the **Voice URL** for your phone number to:
+   `https://abcd-123.ngrok-free.app/incoming-call`
+4. Call your Twilio number!
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 🛠 Tech Stack
+- **Frontend**: Next.js 15 (App Router), Tailwind CSS, Lucide Icons
+- **Backend**: Next.js API Routes + Fastify (WebSocket Server)
+- **Database**: MongoDB with Prisma ORM
+- **AI**: OpenAI GPT-4o, Deepgram (STT), ElevenLabs (TTS)
+- **Telephony**: Twilio Media Streams
